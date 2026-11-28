@@ -210,6 +210,19 @@ const demoObserver = new IntersectionObserver(entries => {
 }, {rootMargin: "320px 0px"});
 demoObserver.observe(demo);
 
+// Some mobile players first expose the controls when the poster is tapped.
+// Make a tap on the center of the poster start playback on the first gesture.
+demo.addEventListener("touchend", event => {
+  if (!demo.paused || demo.currentTime > 0 || event.changedTouches.length !== 1) return;
+  const bounds = demo.getBoundingClientRect();
+  const touch = event.changedTouches[0];
+  const x = (touch.clientX - bounds.left) / bounds.width;
+  const y = (touch.clientY - bounds.top) / bounds.height;
+  if (Math.abs(x - 0.5) > 0.22 || Math.abs(y - 0.5) > 0.22) return;
+  if (event.cancelable) event.preventDefault();
+  demo.play().catch(() => {});
+}, {passive: false});
+
 const film = document.querySelector("#hero-film");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const hero = film.closest(".hero");
