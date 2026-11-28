@@ -189,7 +189,7 @@ const nearbyMedia = new IntersectionObserver(entries => {
     nearbyMedia.unobserve(clip);
   }
 }, {rootMargin: "240px 0px"});
-document.querySelectorAll(".study-card video, .project-demo").forEach(clip => nearbyMedia.observe(clip));
+document.querySelectorAll(".study-card video").forEach(clip => nearbyMedia.observe(clip));
 
 document.querySelectorAll(".study-card").forEach(card => {
   const clips = card.querySelectorAll("video");
@@ -202,20 +202,13 @@ document.querySelectorAll(".study-card").forEach(card => {
 });
 
 const demo = document.querySelector(".project-demo");
-const demoStart = document.querySelector(".demo-start");
-demoStart.hidden = false;
-demo.addEventListener("playing", () => { demoStart.hidden = true; });
-demoStart.addEventListener("click", () => {
-  demo.playsInline = true;
-  demo.play().catch(error => {
-    if (error.name === "NotSupportedError" && !demo.hasAttribute("src")) {
-      demo.src = "assets/demo-inline.webm";
-      demo.play().catch(() => { demoStart.hidden = true; });
-    } else {
-      demoStart.hidden = true;
-    }
-  });
-});
+const demoObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    demo.preload = "auto";
+    demoObserver.disconnect();
+  }
+}, {rootMargin: "320px 0px"});
+demoObserver.observe(demo);
 
 const film = document.querySelector("#hero-film");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
