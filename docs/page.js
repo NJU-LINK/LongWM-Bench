@@ -223,11 +223,37 @@ const hero = film.closest(".hero");
 const wall = document.querySelector("#scene-wall");
 const mobileWall = window.matchMedia("(max-width: 650px)");
 const mobileImage = document.querySelector("#mobile-wall");
-mobileImage.addEventListener("load", () => hero.classList.add("mobile-wall-ready"));
+const portraitVideo = document.querySelector("#portrait-video");
+let transitionRequested = false;
+let useMotionImage = /MicroMessenger/i.test(navigator.userAgent);
+const portraitPoster = "assets/wall-portrait-poster.webp";
+const portraitMotion = "assets/wall-portrait-motion.webp";
+function markPortraitReady() {
+  hero.classList.add("mobile-wall-ready");
+  if (transitionRequested && !hero.classList.contains("wall-visible")) startWall();
+}
+mobileImage.addEventListener("load", markPortraitReady);
+portraitVideo.addEventListener("playing", () => {
+  hero.classList.add("portrait-playing");
+  markPortraitReady();
+});
+function usePortraitImage() {
+  useMotionImage = true;
+  hero.classList.remove("portrait-playing");
+  if (mobileWall.matches) syncHeroPlayback();
+}
+portraitVideo.addEventListener("error", usePortraitImage);
+hero.querySelector(".hero-player").addEventListener("transitionend", event => {
+  if (event.propertyName === "opacity" && mobileWall.matches && hero.classList.contains("wall-visible")) {
+    hero.classList.remove("motion-allowed");
+  }
+});
 const introInput = new AbortController();
 const introEvents = { passive: true, signal: introInput.signal };
 const introTimer = window.setTimeout(startWall, 2000);
 function startWall() {
+  transitionRequested = true;
+  if (mobileWall.matches && !hero.classList.contains("mobile-wall-ready")) return;
   window.clearTimeout(introTimer);
   introInput.abort();
   hero.classList.add("wall-visible");
@@ -240,6 +266,7 @@ function setWallSource() {
       wall.load();
     }
   } else {
+    portraitVideo.pause();
     wall.poster = "assets/scene-wall-wide.webp";
     wall.src = "assets/wall-play-wide.mp4";
   }
@@ -272,9 +299,18 @@ function syncHeroPlayback() {
   if (mobileWall.matches) {
     film.pause();
     const animate = !reducedMotion.matches || userRequestedMotion;
-    hero.classList.toggle("motion-allowed", animate);
-    const src = animate ? "assets/mobile-wall-motion.webp" : "assets/mobile-wall-still.webp";
+    if (!hero.classList.contains("wall-visible")) hero.classList.toggle("motion-allowed", animate);
+    const src = animate && useMotionImage ? portraitMotion : portraitPoster;
     if (mobileImage.getAttribute("src") !== src) mobileImage.src = src;
+    if (animate && !useMotionImage && heroInView && !document.hidden) {
+      if (!portraitVideo.hasAttribute("src")) portraitVideo.src = "assets/wall-portrait-hd.mp4";
+      portraitVideo.play().catch(error => {
+        if (error.name !== "AbortError") usePortraitImage();
+      });
+    } else {
+      portraitVideo.pause();
+      if (!animate) hero.classList.remove("portrait-playing");
+    }
     showWallControl();
     return;
   }
