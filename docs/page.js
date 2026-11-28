@@ -424,6 +424,18 @@ for (const video of audioTracks) {
 }
 
 const metricMenu = document.querySelector(".metric-menu");
+const trajectoryImage = document.querySelector(".paths img");
+function prepareTrajectories() {
+  trajectoryImage.loading = "eager";
+  trajectoryImage.decode().catch(() => {});
+}
+const guideObserver = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) {
+    prepareTrajectories();
+    guideObserver.disconnect();
+  }
+}, {rootMargin: "240px 0px"});
+guideObserver.observe(metricMenu);
 metricMenu.addEventListener("click", event => {
   const selected = event.target.closest("button");
   if (!selected) return;
