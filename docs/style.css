@@ -120,6 +120,8 @@ video.scene-wall{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:a
 .wall-inputs .input-panel,.wall-visible .hero-player .input-panel{--cap:12px;inset-inline:7px;bottom:6px;justify-content:space-between;padding:1px}
 .case-player .input-panel{--cap:12px;left:7px;bottom:6px;padding:0}
 @media(max-width:650px){
+  video.scene-wall { z-index: -4; }
+  .wall-inputs { transform: translateZ(0); }
   .wall-inputs{grid-template:repeat(8,1fr)/repeat(3,1fr);gap:calc(200% / 814) calc(200% / 484)}
   .wall-inputs .input-panel,.wall-visible .hero-player .input-panel{--cap:10px;left:7px;bottom:7px}
   .case-player .input-panel{--cap:10px;left:6px;bottom:5px}

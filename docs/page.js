@@ -321,17 +321,24 @@ function makeKeyPanel(host, segments, offset = 0) {
 }
 
 function syncKeyPanels(video, panels) {
-  function draw(time) { panels.forEach(update => update(time)); }
-  draw(video.currentTime);
-  for (const event of ["seeked", "pause", "loadedmetadata", "timeupdate"]) {
-    video.addEventListener(event, () => draw(video.currentTime));
+  function draw(time) {
+    // A loop can report its exclusive end before presenting its first frame again.
+    const sample = Number.isFinite(video.duration)
+      ? Math.min(time, Math.max(0, video.duration - 0.001))
+      : time;
+    panels.forEach(update => update(sample));
   }
+  draw(video.currentTime);
   if (video.requestVideoFrameCallback) {
     function onFrame(_, frame) {
       draw(frame.mediaTime);
       video.requestVideoFrameCallback(onFrame);
     }
     video.requestVideoFrameCallback(onFrame);
+  } else {
+    for (const event of ["loadedmetadata", "timeupdate", "seeked"]) {
+      video.addEventListener(event, () => draw(video.currentTime));
+    }
   }
 }
 
