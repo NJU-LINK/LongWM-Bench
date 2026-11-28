@@ -624,3 +624,9 @@ header .wordmark img {
 .demo-player { position: relative; width: min(100%,960px); margin: 24px auto 0; }
 .demo-player video { margin: 0; }
 .demo-download { width: min(100%,960px); margin: 10px auto 0; text-align: right; }
+
+@media (min-width: 651px) {
+  .image-only-hero #mobile-wall { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
+  .image-only-hero .hero-player { background: center / cover url("assets/balloon-intro-once.webp"); }
+  .image-only-hero.wall-visible .hero-player { opacity: 0; transition: opacity .6s; }
+}

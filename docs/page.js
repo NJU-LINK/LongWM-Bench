@@ -237,14 +237,21 @@ demo.addEventListener("touchend", event => {
   demo.play().catch(() => {});
 }, {passive: false});
 
-const film = document.querySelector("#hero-film");
+const hero = document.querySelector(".hero");
+const imageOnlyHero = /(?:M?QQBrowser|QQ\/)/i.test(navigator.userAgent) && !/MicroMessenger/i.test(navigator.userAgent);
+hero.classList.toggle("image-only-hero", imageOnlyHero);
+// QQ Browser promotes even decorative videos into its own floating player.
+// Keep the video templates inert there, including when the phone rotates.
+for (const template of hero.querySelectorAll(".hero-media")) {
+  if (!imageOnlyHero) template.replaceWith(template.content);
+}
+const film = hero.querySelector("#hero-film");
+const wall = hero.querySelector("#scene-wall");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-const hero = film.closest(".hero");
-const wall = document.querySelector("#scene-wall");
-const mobileWall = window.matchMedia("(max-width: 650px)");
+const mobileWall = window.matchMedia(imageOnlyHero ? "all" : "(max-width: 650px)");
 let mobileImage = document.querySelector("#mobile-wall");
 const portraitVideo = document.querySelector("#portrait-video");
-const inWeChat = /MicroMessenger/i.test(navigator.userAgent);
+const useImageWall = imageOnlyHero || /MicroMessenger/i.test(navigator.userAgent);
 let transitionRequested = false;
 let portraitMode = "";
 let portraitGeneration = 0;
@@ -279,7 +286,7 @@ async function preparePortrait(mode) {
   portraitMode = mode;
   const generation = ++portraitGeneration;
   hero.classList.remove("portrait-playing", "mobile-wall-ready");
-  portraitVideo.pause();
+  portraitVideo?.pause();
   const still = mode === "still";
   const sources = still ? ["assets/wall-portrait-poster.webp"]
     : ["assets/wall-start.avif", "assets/wall-start.webp"];
@@ -294,7 +301,7 @@ async function preparePortrait(mode) {
     hero.classList.add("mobile-wall-ready");
     if (transitionRequested) startWall();
     if (still) return;
-    if (inWeChat || videoUnavailable) {
+    if (useImageWall || videoUnavailable) {
       if (ready) loadPortraitImage(["assets/wall-portrait-loop.avif", "assets/wall-portrait-motion.webp"], generation);
     } else {
       syncHeroPlayback();
@@ -308,10 +315,10 @@ function usePortraitImage() {
   hero.classList.remove("portrait-playing");
   loadPortraitImage(["assets/wall-portrait-loop.avif", "assets/wall-portrait-motion.webp"], portraitGeneration);
 }
-portraitVideo.addEventListener("playing", () => {
+portraitVideo?.addEventListener("playing", () => {
   if (mobileWall.matches && portraitMode === "motion" && !videoUnavailable) hero.classList.add("portrait-playing");
 });
-portraitVideo.addEventListener("error", usePortraitImage);
+portraitVideo?.addEventListener("error", usePortraitImage);
 hero.querySelector(".hero-player").addEventListener("transitionend", event => {
   if (event.propertyName === "opacity" && mobileWall.matches && hero.classList.contains("wall-visible")) {
     hero.classList.remove("motion-allowed");
@@ -353,7 +360,7 @@ function startWall() {
 }
 function setWallSource() {
   if (mobileWall.matches) {
-    if (wall.hasAttribute("src")) {
+    if (wall?.hasAttribute("src")) {
       wall.removeAttribute("src");
       wall.load();
     }
@@ -361,7 +368,7 @@ function setWallSource() {
     portraitGeneration++;
     portraitMode = "";
     hero.classList.remove("mobile-wall-ready", "portrait-playing");
-    portraitVideo.pause();
+    portraitVideo?.pause();
     wall.poster = "assets/scene-wall-wide.webp";
     wall.src = "assets/wall-play-wide.mp4";
   }
@@ -392,24 +399,24 @@ function showWallControl() {
 }
 function syncHeroPlayback() {
   if (mobileWall.matches) {
-    film.pause();
+    film?.pause();
     const animate = !reducedMotion.matches || userRequestedMotion;
     if (!hero.classList.contains("wall-visible")) hero.classList.toggle("motion-allowed", animate);
     const mode = animate ? "motion" : "still";
     if (portraitMode !== mode) preparePortrait(mode);
-    if (animate && !inWeChat && !videoUnavailable && heroInView && !document.hidden && hero.classList.contains("mobile-wall-ready")) {
+    if (animate && !useImageWall && !videoUnavailable && heroInView && !document.hidden && hero.classList.contains("mobile-wall-ready")) {
       if (!portraitVideo.hasAttribute("src")) portraitVideo.src = "assets/wall-portrait-hd.mp4";
       if (portraitVideo.paused) portraitVideo.play().catch(error => {
         if (error.name !== "AbortError") usePortraitImage();
       });
     } else {
-      portraitVideo.pause();
+      portraitVideo?.pause();
     }
     showWallControl();
     return;
   }
   if (!heroInView || document.hidden || (reducedMotion.matches && !userRequestedMotion)) {
-    film.pause();
+    film?.pause();
     wall.pause();
     showWallControl();
     return;
@@ -419,8 +426,8 @@ function syncHeroPlayback() {
   }
   film.play().catch(() => {});
 }
-wall.addEventListener("playing", showWallControl);
-wall.addEventListener("pause", showWallControl);
+wall?.addEventListener("playing", showWallControl);
+wall?.addEventListener("pause", showWallControl);
 playWall.addEventListener("click", () => {
   userRequestedMotion = true;
   syncHeroPlayback();
@@ -505,15 +512,17 @@ function syncKeyPanels(video, panels) {
   }
 }
 
-const balloonActions = wallActions.find(row => row.id === "task_091").segments;
-syncKeyPanels(film, [makeKeyPanel(film.parentElement, balloonActions, 5)]);
-const wallPanels = [];
-for (const entry of wallActions) {
-  const cell = document.createElement("div");
-  document.querySelector(".wall-inputs").append(cell);
-  if (entry.id !== "task_091") wallPanels.push(makeKeyPanel(cell, entry.segments));
+if (!imageOnlyHero) {
+  const balloonActions = wallActions.find(row => row.id === "task_091").segments;
+  syncKeyPanels(film, [makeKeyPanel(film.parentElement, balloonActions, 5)]);
+  const wallPanels = [];
+  for (const entry of wallActions) {
+    const cell = document.createElement("div");
+    document.querySelector(".wall-inputs").append(cell);
+    if (entry.id !== "task_091") wallPanels.push(makeKeyPanel(cell, entry.segments));
+  }
+  syncKeyPanels(wall, wallPanels);
 }
-syncKeyPanels(wall, wallPanels);
 
 function drawVisitArcs(svg) {
   const routes = Array.from(svg.querySelectorAll(".visit-route"), group => {
