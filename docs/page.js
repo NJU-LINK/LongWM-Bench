@@ -1,0 +1,420 @@
+const dimensions = [
+  ["Perceptual quality", [["VQ", "Visual Quality"], ["DD", "Dynamic Degree"]]],
+  ["Temporal consistency", [["JP", "Jump-Based Continuity"], ["SC", "Subject Consistency"], ["BC", "Background Consistency"]]],
+  ["Revisit memory", [["GMS", "Global Memory Score"], ["LMS", "Local Memory Score"]]],
+  ["Physical & causal validity", [["PC", "Physical Causality"], ["CC", "Content Causality"], ["EC", "Evolution Consistency"]]],
+  ["Action controllability", [["TR", "Translation Response"], ["CR", "Camera Rotation Response"]]]
+];
+const metrics = dimensions.flatMap(([, group]) => group);
+const table = document.querySelector("#board");
+let activeDimension = -1;
+let sortColumn = null;
+let ascending = false;
+
+const modelTeams = {
+  "HappyOyster": { organization: "Alibaba", icon: "happy-oyster" },
+  "Genie 3": { organization: "Google DeepMind", icon: "deepmind" },
+  "DreamX-World": { organization: "Amap ML", icon: "dreamx" },
+  "Lyra 2.0": { organization: "NVIDIA", icon: "nvidia" },
+  "Echo-WM": { organization: "JD JoyAI", icon: "joyai" },
+  "Alaya-EVOKE": { organization: "Alaya Lab", icon: "alaya" },
+  "LingBot-World-v2": { organization: "Robbyant", icon: "robbyant" },
+  "Matrix-Game 3.0": { organization: "Skywork AI", icon: "skywork" },
+  "Cosmos 3": { organization: "NVIDIA", icon: "nvidia" },
+  "Yume-1.5": { organization: "Shanghai AI Laboratory", icon: "shanghai-ai-lab" },
+  "ABot-World": { organization: "Amap CVLab", icon: "acvlab" },
+  "Matrix-Game 2.0": { organization: "Skywork AI", icon: "skywork" }
+};
+const modelSizes = {
+  "DreamX-World": "5B",
+  "Lyra 2.0": "14B",
+  "Echo-WM": "19B",
+  "Alaya-EVOKE": "14B",
+  "LingBot-World-v2": "14B",
+  "Matrix-Game 3.0": "5B",
+  "Cosmos 3": "16B",
+  "Yume-1.5": "5B",
+  "ABot-World": "0.5B",
+  "Matrix-Game 2.0": "1.8B"
+};
+const meanColumn = metrics.length + 1;
+
+function renderBoard() {
+  const dimensionView = activeDimension >= 0;
+  const visible = dimensionView ? dimensions[activeDimension][1] : metrics;
+  const columns = visible.map(metric => ({
+    index: metrics.indexOf(metric) + 1,
+    label: dimensionView ? metric[1] : metric[0],
+    group: dimensions.findIndex(([, group]) => group.includes(metric)),
+    name: metric[1]
+  }));
+  const rows = scores.map(row => {
+    if (!dimensionView) return row;
+    const values = columns.map(column => row[column.index]);
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const mean = values.includes(null) ? null : Math.round(total * 100 / values.length + 1e-9) / 100;
+    return [...row, mean];
+  });
+  if (dimensionView) columns.unshift({index: meanColumn, group: activeDimension, label: "Dimension mean", name: "Dimension mean"});
+
+  const ranks = new Map();
+  if (sortColumn !== null) {
+    const ranked = rows.map(row => row[sortColumn]).filter(value => value !== null).sort((a, b) => b - a);
+    ranked.forEach((value, index) => {
+      if (!ranks.has(value)) ranks.set(value, index + 1);
+    });
+    rows.sort((a, b) => {
+      if (a[sortColumn] === null) return b[sortColumn] === null ? 0 : 1;
+      if (b[sortColumn] === null) return -1;
+      return (a[sortColumn] - b[sortColumn]) * (ascending ? 1 : -1);
+    });
+  }
+  const headers = columns.map(({index, label, name, group}) => {
+    const selected = sortColumn === index;
+    const order = selected ? (ascending ? "ascending" : "descending") : "none";
+    const arrow = selected ? (ascending ? " ↑" : " ↓") : "";
+    return `<th scope="col" data-group="${group}" aria-sort="${order}"><button data-col="${index}" title="Sort by ${name}">${label}${arrow}</button></th>`;
+  });
+  const body = rows.map(row => {
+    const cells = columns.map(({index, group}) => {
+      const value = row[index];
+      const best = Math.max(...rows.map(r => r[index] ?? -Infinity));
+      return `<td data-group="${group}" class="${value === best ? 'best' : ''}">${value === null ? '—' : value.toFixed(2)}</td>`;
+    });
+    const rank = ranks.get(row[sortColumn]);
+    const prefix = rank === undefined ? "" : `<span class="model-rank">#${rank}</span> `;
+    const { organization, icon } = modelTeams[row[0]];
+    const mark = icon ? `<img class="model-icon" src="assets/icons/models/${icon}.webp" width="26" height="26" alt="">` : "";
+    return `<tr><th scope="row"><span class="board-model">${prefix}${mark}<span>${row[0]}<small class="model-organization">${organization}</small></span></span></th><td class="model-size">${modelSizes[row[0]] ?? '<span role="img" aria-label="Undisclosed" title="Undisclosed">🔒︎</span>'}</td>${cells.join('')}</tr>`;
+  });
+  const groups = dimensions.map(([name, group], i) =>
+    `<th scope="colgroup" colspan="${group.length}" data-group="${i}">${name}</th>`
+  );
+  const span = dimensionView ? 1 : 2;
+  const metadata = `<th scope="col" rowspan="${span}">Model</th><th scope="col" rowspan="${span}" class="model-size" title="Parameter count">Params</th>`;
+  const groupHeader = dimensionView ? "" : groups.join("") + "</tr><tr>";
+  table.innerHTML = "<thead><tr>" + metadata + groupHeader + headers.join("") + "</tr></thead><tbody>" + body.join("") + "</tbody>";
+}
+
+const filters = document.querySelector("#filters");
+["All metrics", ...dimensions.map(([name]) => name)].forEach((name, index) => {
+  const button = document.createElement("button");
+  button.textContent = name;
+  button.setAttribute("aria-pressed", index === 0);
+  button.onclick = () => {
+    activeDimension = index - 1;
+    sortColumn = activeDimension < 0 ? null : meanColumn;
+    ascending = false;
+    for (const item of filters.children) item.setAttribute("aria-pressed", item === button);
+    renderBoard();
+  };
+  filters.append(button);
+});
+table.addEventListener("click", event => {
+  const button = event.target.closest("[data-col]");
+  if (!button) return;
+  const column = Number(button.dataset.col);
+  ascending = sortColumn === column && !ascending;
+  sortColumn = column;
+  renderBoard();
+  table.querySelector('[data-col="' + column + '"]').focus({preventScroll:true});
+});
+renderBoard();
+
+const caseCards = Array.from(document.querySelectorAll(".case-gallery .study-card"));
+const caseDimensions = document.querySelector(".case-dimensions");
+const caseMetrics = document.querySelector(".case-metrics");
+const lastMetric = new Map();
+
+function selectCase(card, updateAddress) {
+  const group = card.dataset.group;
+  lastMetric.set(group, card);
+  for (const item of caseCards) {
+    item.hidden = item.dataset.group !== group || item.dataset.metric !== card.dataset.metric;
+  }
+  for (const button of caseDimensions.children) {
+    button.setAttribute("aria-pressed", button.dataset.caseDimension === group);
+  }
+  if (caseMetrics.dataset.group !== group) {
+    caseMetrics.dataset.group = group;
+    caseMetrics.replaceChildren();
+    const seenMetrics = new Set();
+    for (const item of caseCards.filter(item => item.dataset.group === group)) {
+      if (seenMetrics.has(item.dataset.metric)) continue;
+      seenMetrics.add(item.dataset.metric);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = item.dataset.metric;
+      button.dataset.firstCase = item.id;
+      const matching = caseCards.filter(other => other.dataset.group === group && other.dataset.metric === item.dataset.metric);
+      button.setAttribute("aria-controls", matching.map(other => other.id).join(" "));
+      caseMetrics.append(button);
+    }
+  }
+  for (const button of caseMetrics.children) {
+    button.setAttribute("aria-pressed", button.textContent === card.dataset.metric);
+  }
+  if (updateAddress) history.replaceState(null, "", "#" + card.id);
+}
+
+caseDimensions.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const group = button.dataset.caseDimension;
+  selectCase(lastMetric.get(group) || caseCards.find(card => card.dataset.group === group), true);
+});
+caseMetrics.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) selectCase(document.getElementById(button.dataset.firstCase), true);
+});
+function selectLinkedCase() {
+  const linked = caseCards.find(card => "#" + card.id === location.hash);
+  if (linked) {
+    selectCase(linked, false);
+    linked.scrollIntoView({block: "start"});
+  }
+}
+selectCase(document.querySelector("#case-01"), false);
+selectLinkedCase();
+window.addEventListener("hashchange", selectLinkedCase);
+
+document.querySelectorAll(".study-card").forEach(card => {
+  const caseClips = [...card.querySelectorAll("video")];
+  const caseGroup = card.querySelector(".case-comparison");
+  function playCases() {
+    for (const clip of caseClips) {
+      if (clip.dataset.poster) {
+        clip.poster = clip.dataset.poster;
+        delete clip.dataset.poster;
+      }
+      clip.play().catch(() => {});
+    }
+  }
+  function stopCases() {
+    caseClips.forEach(clip => clip.pause());
+  }
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) playCases();
+    else stopCases();
+  }).observe(caseGroup);
+});
+
+const film = document.querySelector("#hero-film");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const hero = film.closest(".hero");
+const wall = document.querySelector("#scene-wall");
+const mobileWall = window.matchMedia("(max-width: 650px)");
+const introInput = new AbortController();
+const introEvents = { passive: true, signal: introInput.signal };
+const introTimer = window.setTimeout(startWall, 2000);
+function startWall() {
+  window.clearTimeout(introTimer);
+  introInput.abort();
+  hero.classList.add("wall-visible");
+  if (!reducedMotion.matches) wall.play().catch(() => {});
+}
+function setWallSource() {
+  const base = "assets/scene-wall-" + (mobileWall.matches ? "tall" : "wide");
+  wall.poster = base + ".webp";
+  wall.src = base + ".mp4";
+  if (hero.classList.contains("wall-visible")) startWall();
+}
+window.addEventListener("wheel", event => {
+  if (!event.ctrlKey && event.deltaY > 0) startWall();
+}, introEvents);
+let touchStartY;
+window.addEventListener("touchstart", event => {
+  touchStartY = event.touches.length === 1 ? event.touches[0].clientY : undefined;
+}, introEvents);
+window.addEventListener("touchmove", event => {
+  if (event.touches.length === 1 && touchStartY - event.touches[0].clientY > 8) startWall();
+}, introEvents);
+window.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest?.("input, textarea, select, button, video, [contenteditable=true]")) return;
+  if (["ArrowDown", "PageDown", "End", " "].includes(event.key)) startWall();
+}, introEvents);
+mobileWall.addEventListener("change", setWallSource);
+function startIntro() {
+  if (reducedMotion.matches) {
+    film.pause(); wall.pause(); startWall();
+  } else film.play().catch(() => {});
+}
+reducedMotion.addEventListener("change", startIntro);
+setWallSource();
+startIntro();
+
+const siteHeader = document.querySelector("header");
+const sectionLinks = Array.from(siteHeader.querySelectorAll("nav a"));
+const sections = sectionLinks.map(link => document.querySelector(link.hash));
+function updateNavigation() {
+  const marker = siteHeader.getBoundingClientRect().height + 20;
+  const atEnd = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+  const active = atEnd ? sections.at(-1) : sections.filter(section => section.getBoundingClientRect().top <= marker).at(-1) || sections[0];
+  sectionLinks.forEach((link, index) => {
+    if (sections[index] === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+window.addEventListener("scroll", updateNavigation, { passive: true });
+window.addEventListener("resize", updateNavigation);
+window.addEventListener("load", updateNavigation);
+updateNavigation();
+
+function makeKeyPanel(host, segments, offset = 0) {
+  const panel = document.createElement("div");
+  panel.className = "input-panel";
+  panel.setAttribute("aria-hidden", "true");
+  const caps = [];
+  for (const group of ["WASD", "IJKL"]) {
+    const cluster = document.createElement("div");
+    cluster.className = "input-cluster";
+    for (const key of group) {
+      const cap = document.createElement("kbd");
+      cap.textContent = key;
+      cluster.append(cap);
+      caps.push(cap);
+    }
+    panel.append(cluster);
+  }
+  host.append(panel);
+  let previous;
+  return time => {
+    const stamp = time + offset;
+    const keys = segments.find(([start, end]) => start <= stamp && stamp < end)?.[2] ?? "";
+    if (keys === previous) return;
+    previous = keys;
+    caps.forEach(cap => cap.classList.toggle("on", keys.includes(cap.textContent)));
+  };
+}
+
+function syncKeyPanels(video, panels) {
+  function draw(time) { panels.forEach(update => update(time)); }
+  draw(video.currentTime);
+  for (const event of ["seeked", "pause", "loadedmetadata", "timeupdate"]) {
+    video.addEventListener(event, () => draw(video.currentTime));
+  }
+  if (video.requestVideoFrameCallback) {
+    function onFrame(_, frame) {
+      draw(frame.mediaTime);
+      video.requestVideoFrameCallback(onFrame);
+    }
+    video.requestVideoFrameCallback(onFrame);
+  }
+}
+
+const balloonActions = wallActions.find(row => row.id === "task_091").segments;
+syncKeyPanels(film, [makeKeyPanel(film.parentElement, balloonActions, 5)]);
+const wallPanels = [];
+for (const entry of wallActions) {
+  const cell = document.createElement("div");
+  document.querySelector(".wall-inputs").append(cell);
+  if (entry.id !== "task_091") wallPanels.push(makeKeyPanel(cell, entry.segments));
+}
+syncKeyPanels(wall, wallPanels);
+
+function drawVisitArcs(svg) {
+  const routes = Array.from(svg.querySelectorAll(".visit-route"), group => {
+    const path = group.querySelector("path");
+    return {path, bead: group.querySelector("circle"), length: path.getTotalLength(), bounds: path.getBBox()};
+  });
+  const stops = svg.querySelectorAll(".visit-stop");
+  const start = performance.now();
+  function draw(now) {
+    const time = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, (now - start) / 2400));
+    const progress = time * time * (3 - 2 * time);
+    for (const {path, bead, length, bounds} of routes) {
+      const point = path.getPointAtLength(length * progress);
+      const remaining = bounds.x + bounds.width - point.x;
+      path.style.clipPath = time === 1 ? "none" : `inset(-6px ${remaining}px -6px -6px) fill-box`;
+      bead.setAttribute("cx", point.x);
+      bead.setAttribute("cy", point.y);
+    }
+    for (const stop of stops) {
+      if (progress >= Number(stop.dataset.arrival)) stop.setAttribute("opacity", "1");
+    }
+    if (time < 1) requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+}
+
+const visitObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (entry.isIntersecting && entry.intersectionRect.height > 0) {
+      visitObserver.unobserve(entry.target);
+      drawVisitArcs(entry.target);
+    }
+  }
+});
+document.querySelectorAll(".visit-arcs").forEach(svg => visitObserver.observe(svg));
+
+const measureObserver = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    if (target.matches("img")) {
+      if (!reducedMotion.matches) target.src = target.getAttribute("src") + "#animate";
+    } else {
+      target.classList.add("show-measures");
+    }
+    measureObserver.unobserve(target);
+  }
+}, {threshold: 0.35});
+document.querySelectorAll(".measure-bars, .validation-plot, .profile-radars figure, .judge-chart").forEach(chart => measureObserver.observe(chart));
+
+const audioTracks = [...document.querySelectorAll(".audio-track video")];
+for (const video of audioTracks) {
+  const track = video.closest(".audio-track");
+  const listen = track.querySelector(".listen-track");
+  const wave = track.querySelector(".audio-wave");
+  let frame = 0;
+  function updateWave() {
+    const fraction = video.duration > 0 ? video.currentTime / video.duration : 0;
+    wave.style.setProperty("--played", (100 * fraction) + "%");
+  }
+  function animateWave() {
+    updateWave();
+    frame = video.paused || video.ended ? 0 : requestAnimationFrame(animateWave);
+  }
+  video.addEventListener("playing", () => {
+    if (!frame) animateWave();
+  });
+  video.addEventListener("pause", () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    updateWave();
+  });
+  for (const event of ["loadedmetadata", "timeupdate", "seeking", "seeked", "ended"]) {
+    video.addEventListener(event, updateWave);
+  }
+  video.addEventListener("volumechange", () => {
+    const audible = !video.muted && video.volume > 0;
+    if (audible) {
+      for (const other of audioTracks) if (other !== video) other.muted = true;
+    }
+    listen.setAttribute("aria-pressed", String(audible));
+    listen.textContent = audible ? "Mute" : "Listen";
+    listen.setAttribute("aria-label", listen.textContent + " " + track.querySelector(".model-label").textContent);
+  });
+  listen.addEventListener("click", () => {
+    const selected = audioTracks.find(other => other !== video && !other.muted);
+    if (selected && video.readyState >= 1) video.currentTime = selected.currentTime;
+    const enable = video.muted || video.volume === 0;
+    if (enable) {
+      for (const other of audioTracks) if (other !== video) other.muted = true;
+      if (video.volume === 0) video.volume = 1;
+      video.play().catch(() => {});
+    }
+    video.muted = !enable;
+  });
+}
+
+const metricMenu = document.querySelector(".metric-menu");
+metricMenu.addEventListener("click", event => {
+  const selected = event.target.closest("button");
+  if (!selected) return;
+  for (const button of metricMenu.children) {
+    const active = button === selected;
+    button.setAttribute("aria-pressed", String(active));
+    document.getElementById(button.getAttribute("aria-controls")).hidden = !active;
+  }
+});
