@@ -323,7 +323,15 @@ hero.querySelector(".hero-player").addEventListener("transitionend", event => {
 });
 const introInput = new AbortController();
 const introEvents = { passive: true, signal: introInput.signal };
-const introTimer = window.setTimeout(startWall, 2000);
+// Desktop playback can start well after load on a cold connection.
+let introTimer;
+function checkIntroTime() {
+  if (!mobileWall.matches && !transitionRequested && film.currentTime >= 2) startWall();
+}
+film?.addEventListener("timeupdate", checkIntroTime);
+film?.addEventListener("error", () => {
+  if (!mobileWall.matches) startWall();
+});
 let desktopStartupPending = false;
 let desktopReady = false;
 async function prepareDesktopWall() {
@@ -356,6 +364,8 @@ function startWall() {
   syncHeroPlayback();
 }
 function setWallSource() {
+  window.clearTimeout(introTimer);
+  if (mobileWall.matches && !transitionRequested) introTimer = window.setTimeout(startWall, 2000);
   if (mobileWall.matches) {
     if (wall?.hasAttribute("src")) {
       wall.removeAttribute("src");
@@ -366,6 +376,7 @@ function setWallSource() {
     portraitMode = "";
     hero.classList.remove("mobile-wall-ready", "portrait-playing");
     portraitVideo?.pause();
+    if (!film.hasAttribute("src")) film.src = film.dataset.src;
     wall.poster = "assets/scene-wall-wide.webp";
     wall.src = "assets/wall-play-wide.mp4";
   }
@@ -421,7 +432,9 @@ function syncHeroPlayback() {
   if (hero.classList.contains("wall-visible")) {
     wall.play().catch(showWallControl);
   }
-  film.play().catch(() => {});
+  film.play().catch(error => {
+    if (!transitionRequested && ["NotAllowedError", "NotSupportedError"].includes(error.name)) startWall();
+  });
 }
 wall?.addEventListener("playing", showWallControl);
 wall?.addEventListener("pause", showWallControl);
