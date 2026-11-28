@@ -84,7 +84,7 @@ function renderBoard() {
     const rank = ranks.get(row[sortColumn]);
     const prefix = rank === undefined ? "" : `<span class="model-rank">#${rank}</span> `;
     const { organization, icon } = modelTeams[row[0]];
-    const mark = icon ? `<img class="model-icon" src="assets/icons/models/${icon}.webp" width="26" height="26" alt="">` : "";
+    const mark = icon ? `<img class="model-icon" loading="lazy" src="assets/icons/models/${icon}.webp" width="26" height="26" alt="">` : "";
     return `<tr><th scope="row"><span class="board-model">${prefix}${mark}<span>${row[0]}<small class="model-organization">${organization}</small></span></span></th><td class="model-size">${modelSizes[row[0]] ?? '<span role="img" aria-label="Undisclosed" title="Undisclosed">🔒︎</span>'}</td>${cells.join('')}</tr>`;
   });
   const groups = dimensions.map(([name, group], i) =>
@@ -174,29 +174,31 @@ function selectLinkedCase() {
     linked.scrollIntoView({block: "start"});
   }
 }
-selectCase(document.querySelector("#case-01"), false);
+selectCase(caseCards[0], false);
 selectLinkedCase();
 window.addEventListener("hashchange", selectLinkedCase);
 
+// Warm only media the reader is approaching. Browser range requests can fetch
+// the MP4 header before the comparison scrolls into view.
+const nearbyMedia = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const clip = entry.target;
+    if (clip.dataset.poster) clip.poster = clip.dataset.poster;
+    clip.preload = "metadata";
+    nearbyMedia.unobserve(clip);
+  }
+}, {rootMargin: "240px 0px"});
+document.querySelectorAll(".study-card video, .project-demo").forEach(clip => nearbyMedia.observe(clip));
+
 document.querySelectorAll(".study-card").forEach(card => {
-  const caseClips = [...card.querySelectorAll("video")];
-  const caseGroup = card.querySelector(".case-comparison");
-  function playCases() {
-    for (const clip of caseClips) {
-      if (clip.dataset.poster) {
-        clip.poster = clip.dataset.poster;
-        delete clip.dataset.poster;
-      }
-      clip.play().catch(() => {});
-    }
-  }
-  function stopCases() {
-    caseClips.forEach(clip => clip.pause());
-  }
+  const clips = card.querySelectorAll("video");
   new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) playCases();
-    else stopCases();
-  }).observe(caseGroup);
+    for (const clip of clips) {
+      if (entry.isIntersecting) clip.play().catch(() => {});
+      else clip.pause();
+    }
+  }).observe(card.querySelector(".case-comparison"));
 });
 
 const film = document.querySelector("#hero-film");
@@ -211,12 +213,12 @@ function startWall() {
   window.clearTimeout(introTimer);
   introInput.abort();
   hero.classList.add("wall-visible");
-  if (!reducedMotion.matches) wall.play().catch(() => {});
+  syncHeroPlayback();
 }
 function setWallSource() {
   const base = "assets/scene-wall-" + (mobileWall.matches ? "tall" : "wide");
   wall.poster = base + ".webp";
-  wall.src = base + ".mp4";
+  wall.src = "assets/wall-play-" + (mobileWall.matches ? "tall" : "wide") + ".mp4";
   if (hero.classList.contains("wall-visible")) startWall();
 }
 window.addEventListener("wheel", event => {
@@ -235,14 +237,27 @@ window.addEventListener("keydown", event => {
   if (["ArrowDown", "PageDown", "End", " "].includes(event.key)) startWall();
 }, introEvents);
 mobileWall.addEventListener("change", setWallSource);
-function startIntro() {
-  if (reducedMotion.matches) {
-    film.pause(); wall.pause(); startWall();
-  } else film.play().catch(() => {});
+let heroInView = false;
+function syncHeroPlayback() {
+  if (!heroInView || document.hidden || reducedMotion.matches) {
+    film.pause();
+    wall.pause();
+    return;
+  }
+  film.play().catch(() => {});
+  if (hero.classList.contains("wall-visible")) wall.play().catch(() => {});
 }
-reducedMotion.addEventListener("change", startIntro);
+new IntersectionObserver(([entry]) => {
+  heroInView = entry.isIntersecting;
+  syncHeroPlayback();
+}).observe(hero);
+document.addEventListener("visibilitychange", syncHeroPlayback);
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) startWall();
+  else syncHeroPlayback();
+});
 setWallSource();
-startIntro();
+if (reducedMotion.matches) startWall();
 
 const siteHeader = document.querySelector("header");
 const sectionLinks = Array.from(siteHeader.querySelectorAll("nav a"));

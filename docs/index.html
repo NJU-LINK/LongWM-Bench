@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore 300 long-horizon navigation and revisit tasks, results from 12 world models, and side-by-side examples from LongWM-Bench.">
   <title>LongWM-Bench · Interactive World Models</title>
-  <link rel="stylesheet" href="style.css"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js" defer></script>
+  <link rel="stylesheet" href="style.css"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js?v=2" defer></script>
 </head>
 <body id="top">
 <header class="wrap">
@@ -14,7 +14,7 @@
 <main>
   <section class="hero" id="benchmark" aria-labelledby="title">
     <video id="scene-wall" class="scene-wall" aria-hidden="true" muted playsinline loop preload="none"></video>
-    <div class="wall-inputs" aria-hidden="true"></div><div class="hero-player"><video id="hero-film" class="backdrop" muted playsinline loop preload="none" poster="assets/balloon-intro-poster.webp" src="assets/balloon-field.mp4" aria-hidden="true"></video></div>
+    <div class="wall-inputs" aria-hidden="true"></div><div class="hero-player"><video id="hero-film" class="backdrop" muted playsinline loop preload="none" poster="assets/balloon-intro-poster.webp" src="assets/balloon-play.mp4" aria-hidden="true"></video></div>
     <div class="wrap hero-copy">
       <h1 id="title" aria-label="LongWM-Bench">LongWM<em>Bench</em></h1>
       <p class="subtitle">Benchmarking Persistent and Navigable Worlds over Long-Horizon Interaction</p>
@@ -45,7 +45,7 @@
       <a class="secondary" href="assets/demo.mp4" download="demo.mp4">Download MP4 ↓</a>
     </div>
     <video class="project-demo" aria-labelledby="demo-title" controls playsinline preload="none"
-           width="1920" height="1080" poster="assets/demo-cover.jpg" src="assets/demo.mp4"></video>
+           width="1920" height="1080" data-poster="assets/demo-cover.webp" src="assets/demo-play.mp4"></video>
   </section>
   <section id="evaluation"><h2>Inside the Benchmark</h2>
     <p class="intro">The 150 complex-control tasks test sustained navigation. The 150 revisit tasks send the observer away from designated locations and back again. Both suites combine camera and visual measurements with scene-specific questions.</p>
@@ -55,7 +55,7 @@
           <h3>Benchmark Overview</h3>
           <p>The benchmark combines automatic metrics and MLLM-based judgments to assess long-horizon reliability.</p>
         </div>
-        <img src="assets/figures/benchmark-overview.svg" loading="lazy" alt="Overview of LongWM-Bench with representative evaluation cases">
+        <img src="assets/figures/benchmark-overview.svg" srcset="assets/figures/benchmark-overview-800.webp 800w, assets/figures/benchmark-overview-1600.webp 1600w, assets/figures/benchmark-overview.svg 3200w" sizes="(max-width: 800px) 94vw, 760px" decoding="async" loading="lazy" alt="Overview of LongWM-Bench with representative evaluation cases">
       </article>
       <article class="chart-row">
         <div class="chart-copy">
@@ -69,7 +69,7 @@
           <h3>Dataset Composition</h3>
           <p>Statistics of LongWM-Bench, including capability coverage, interaction patterns, rollout duration, background domains, and subject distributions.</p>
         </div>
-        <img src="assets/figures/dataset-statistics.svg" loading="lazy" alt="Dataset statistics for the 300 tasks">
+        <img src="assets/figures/dataset-statistics.svg" srcset="assets/figures/dataset-statistics-800.webp 800w, assets/figures/dataset-statistics-1600.webp 1600w, assets/figures/dataset-statistics.svg 3200w" sizes="(max-width: 800px) 94vw, 760px" decoding="async" loading="lazy" alt="Dataset statistics for the 300 tasks">
       </article>
     </div>
     <article id="benchmark-comparison" aria-labelledby="comparison-heading">
@@ -277,22 +277,22 @@
   </section>
   <section id="cases"><h2>Case Study</h2>
     <div class="filters case-dimensions" role="group" aria-label="Case study dimension">
-      <button type="button" data-case-dimension="0" aria-pressed="false">Perceptual Quality</button>
+      <button type="button" data-case-dimension="0" aria-pressed="true">Perceptual Quality</button>
       <button type="button" data-case-dimension="1" aria-pressed="false">Temporal Consistency</button>
       <button type="button" data-case-dimension="2" aria-pressed="false">Revisit Memory</button>
-      <button type="button" data-case-dimension="3" aria-pressed="true">Physical &amp; Causal Validity</button>
+      <button type="button" data-case-dimension="3" aria-pressed="false">Physical &amp; Causal Validity</button>
       <button type="button" data-case-dimension="4" aria-pressed="false">Action Controllability</button>
       <button type="button" data-case-dimension="5" aria-pressed="false">Audio</button>
     </div>
     <div class="case-metrics" role="group" aria-label="Case study metric"></div>
     <div class="case-gallery">
-      <article id="case-vq" class="study-card" data-group="0" data-metric="VQ" aria-labelledby="case-vq-title" hidden>
+      <article id="case-vq" class="study-card" data-group="0" data-metric="VQ" aria-labelledby="case-vq-title">
         <div class="study-heading"><h3 id="case-vq-title">Visual Quality</h3><span>Cobblestone alley &middot; First person</span></div>
         <p class="metric-intro">VQ reflects the visual quality of individual video frames.</p>
         <div class="case-context"><p><b>Scene</b> A narrow, wet cobblestone alley extends between tall dark-brick buildings, with raised brick sidewalks along both sides.</p><p class="action-summary"><b>Action list (34)</b> <span>L → S+D+L → W+A+J → Pause → W → Pause → W+A → Pause → Pause → W → Pause → D+J → Pause → W → …</span></p></div>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" aria-label="Alaya-EVOKE Cobblestone alley rollout"><source src="assets/study/vq-batch300-041-evoke-keys.webm" type="video/webm"><source src="assets/study/vq-batch300-041-evoke-keys.mp4" type="video/mp4"></video></div><strong class="model-label">Alaya-EVOKE</strong><figcaption>VQ <b>66.10</b></figcaption></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" aria-label="ABot-World Cobblestone alley rollout"><source src="assets/study/vq-batch300-041-abot-keys.webm" type="video/webm"><source src="assets/study/vq-batch300-041-abot-keys.mp4" type="video/mp4"></video></div><strong class="model-label">ABot-World</strong><figcaption>VQ <b>41.74</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/vq-batch300-041-evoke-keys.webp" controls muted loop playsinline preload="none" aria-label="Alaya-EVOKE Cobblestone alley rollout"><source src="assets/study/vq-batch300-041-evoke-keys.mp4" type="video/mp4"><source src="assets/study/vq-batch300-041-evoke-keys.webm" type="video/webm"></video></div><strong class="model-label">Alaya-EVOKE</strong><figcaption>VQ <b>66.10</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/vq-batch300-041-abot-keys.webp" controls muted loop playsinline preload="none" aria-label="ABot-World Cobblestone alley rollout"><source src="assets/study/vq-batch300-041-abot-keys.mp4" type="video/mp4"><source src="assets/study/vq-batch300-041-abot-keys.webm" type="video/webm"></video></div><strong class="model-label">ABot-World</strong><figcaption>VQ <b>41.74</b></figcaption></figure>
         </div>
       </article>
       <article id="case-dd" class="study-card" data-group="0" data-metric="DD" aria-labelledby="case-dd-title" hidden>
@@ -300,8 +300,8 @@
         <p class="metric-intro">DD measures how much the image moves between frames using optical flow. Both camera motion and the movement of steam contribute to the score.</p>
         <div class="case-context"><p><b>Scene</b> Steam rises from vents along the snowy shore of frozen Yellowstone Lake.</p><p class="action-summary"><b>Action list (29)</b> <span>S+A → W+J+K → W+A+J → W+D → W+D+L → W+D+I → Pause → S+J → W+D+I → W → S+I → A+J+I → W+A+J → Pause → …</span></p></div>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-genie-keys.mp4" aria-label="Genie 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Genie 3</strong><figcaption>DD <b>74.52</b></figcaption></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-cosmos-keys.mp4" aria-label="Cosmos 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>DD <b>26.36</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/dd-batch300-108-genie-keys.webp" controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-genie-keys.mp4" aria-label="Genie 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Genie 3</strong><figcaption>DD <b>74.52</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/dd-batch300-108-cosmos-keys.webp" controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-cosmos-keys.mp4" aria-label="Cosmos 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>DD <b>26.36</b></figcaption></figure>
         </div>
       </article>
       <article id="case-jp" class="study-card" data-group="1" data-metric="JP" aria-labelledby="case-jp-title" hidden>
@@ -309,8 +309,8 @@
         <p class="metric-intro">JP measures whether a continuous shot contains a sudden, cut-like jump. The strongest detected jump determines the score.</p>
         <div class="case-context"><p><b>Scene</b> A wood-paneled corridor stretches toward a set of doors. Pendant lights reflect off the polished floor.</p><p class="action-summary"><b>Action list (45)</b> <span>S+A → W+D → D+J → A → W+J → D+L → A+J → W+D → D+J → W+D → D → Pause → A+I → W+L → …</span></p></div>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/jp-batch20-010-cosmos-keys.mp4" aria-label="Cosmos 3 Wood-paneled corridor rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>JP <b>97.26</b></figcaption></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/jp-batch20-010-matrixgame3-keys.mp4" aria-label="Matrix-Game 3.0 Wood-paneled corridor rollout"></video></div><strong class="model-label">Matrix-Game 3.0</strong><figcaption>JP <b>16.99</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/jp-batch20-010-cosmos-keys.webp" controls muted loop playsinline preload="none" src="assets/study/jp-batch20-010-cosmos-keys.mp4" aria-label="Cosmos 3 Wood-paneled corridor rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>JP <b>97.26</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/jp-batch20-010-matrixgame3-keys.webp" controls muted loop playsinline preload="none" src="assets/study/jp-batch20-010-matrixgame3-keys.mp4" aria-label="Matrix-Game 3.0 Wood-paneled corridor rollout"></video></div><strong class="model-label">Matrix-Game 3.0</strong><figcaption>JP <b>16.99</b></figcaption></figure>
         </div>
       </article>
       <article id="case-sc" class="study-card" data-group="1" data-metric="SC" aria-labelledby="case-sc-title" hidden>
@@ -318,8 +318,8 @@
         <p class="metric-intro">SC measures whether the foreground subject keeps its appearance as the camera moves. It compares the subject across neighboring frames and with its first appearance.</p>
         <div class="case-context"><p><b>Scene</b> An explorer in a wide-brimmed hat and a brown backpack faces a vine-covered arch in the jungle ruins.</p><p class="action-summary"><b>Action list (30)</b> <span>W+J → S+L → Pause → W → J+I → L+K → I → K → J → L → I → K → J → L → …</span></p></div>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/sc-task036-cosmos-keys.mp4" aria-label="Cosmos 3 Jungle ruins rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>SC <b>93.89</b></figcaption></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/sc-task036-abot-keys.mp4" aria-label="ABot-World Jungle ruins rollout"></video></div><strong class="model-label">ABot-World</strong><figcaption>SC <b>76.34</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/sc-task036-cosmos-keys.webp" controls muted loop playsinline preload="none" src="assets/study/sc-task036-cosmos-keys.mp4" aria-label="Cosmos 3 Jungle ruins rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>SC <b>93.89</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/sc-task036-abot-keys.webp" controls muted loop playsinline preload="none" src="assets/study/sc-task036-abot-keys.mp4" aria-label="ABot-World Jungle ruins rollout"></video></div><strong class="model-label">ABot-World</strong><figcaption>SC <b>76.34</b></figcaption></figure>
         </div>
       </article>
       <article id="case-bc" class="study-card" data-group="1" data-metric="BC" aria-labelledby="case-bc-title" hidden>
@@ -327,8 +327,8 @@
         <p class="metric-intro">BC measures whether the surroundings stay visually consistent. It compares background regions across neighboring frames and with the initial view.</p>
         <div class="case-context"><p><b>Scene</b> Rows of palms line a checkered marble aisle beneath a vaulted glass roof. An arched window overlooks the far end of the atrium.</p><p class="action-summary"><b>Action list (68)</b> <span>L → J → K → I → J+K → I+L → Pause → A+I → A+K → L → J → K → I → L → …</span></p></div>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/bc-batch300-174-cosmos-keys.mp4" aria-label="Cosmos 3 Palm-lined atrium rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>BC <b>89.37</b></figcaption></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/bc-batch300-174-matrixgame2-keys.mp4" aria-label="Matrix-Game 2.0 Palm-lined atrium rollout"></video></div><strong class="model-label">Matrix-Game 2.0</strong><figcaption>BC <b>76.82</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/bc-batch300-174-cosmos-keys.webp" controls muted loop playsinline preload="none" src="assets/study/bc-batch300-174-cosmos-keys.mp4" aria-label="Cosmos 3 Palm-lined atrium rollout"></video></div><strong class="model-label">Cosmos 3</strong><figcaption>BC <b>89.37</b></figcaption></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/bc-batch300-174-matrixgame2-keys.webp" controls muted loop playsinline preload="none" src="assets/study/bc-batch300-174-matrixgame2-keys.mp4" aria-label="Matrix-Game 2.0 Palm-lined atrium rollout"></video></div><strong class="model-label">Matrix-Game 2.0</strong><figcaption>BC <b>76.82</b></figcaption></figure>
         </div>
       </article>
       <article id="case-03" class="study-card" data-group="2" data-metric="GMS" aria-labelledby="case-03-title" hidden>
@@ -355,7 +355,7 @@
               <circle class="visit-stop" r="2.6" cx="500" cy="120" data-arrival="1" opacity="0"/>
               <circle class="visit-stop" r="2.6" cx="700" cy="120" data-arrival="1" opacity="0"/>
             </svg>
-            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lyra2-first.webp" alt="Lyra 2.0, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, first revisit, 6 to 9 seconds" src="assets/study/p0-lyra2-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, later revisit, 16 to 19 seconds" src="assets/study/p0-lyra2-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, final revisit, 137 to 140 seconds" src="assets/study/p0-lyra2-137-140.mp4"></video></div></div>
+            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lyra2-first.webp" alt="Lyra 2.0, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video data-poster="assets/study/posters/p0-lyra2-6-9.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, first revisit, 6 to 9 seconds" src="assets/study/p0-lyra2-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video data-poster="assets/study/posters/p0-lyra2-16-19.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, later revisit, 16 to 19 seconds" src="assets/study/p0-lyra2-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video data-poster="assets/study/posters/p0-lyra2-137-140.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, final revisit, 137 to 140 seconds" src="assets/study/p0-lyra2-137-140.mp4"></video></div></div>
           </figure>
 <figure class="visit-row">
             <figcaption><strong>LingBot-World-v2</strong><span>GMS <b>56.47</b></span></figcaption>
@@ -377,7 +377,7 @@
               <circle class="visit-stop" r="2.6" cx="500" cy="120" data-arrival="1" opacity="0"/>
               <circle class="visit-stop" r="2.6" cx="700" cy="120" data-arrival="1" opacity="0"/>
             </svg>
-            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lingbot-first.webp" alt="LingBot-World-v2, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, first revisit, 6 to 9 seconds" src="assets/study/p0-lingbot-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, later revisit, 16 to 19 seconds" src="assets/study/p0-lingbot-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, final revisit, 137 to 140 seconds" src="assets/study/p0-lingbot-137-140.mp4"></video></div></div>
+            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lingbot-first.webp" alt="LingBot-World-v2, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video data-poster="assets/study/posters/p0-lingbot-6-9.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, first revisit, 6 to 9 seconds" src="assets/study/p0-lingbot-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video data-poster="assets/study/posters/p0-lingbot-16-19.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, later revisit, 16 to 19 seconds" src="assets/study/p0-lingbot-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video data-poster="assets/study/posters/p0-lingbot-137-140.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, final revisit, 137 to 140 seconds" src="assets/study/p0-lingbot-137-140.mp4"></video></div></div>
           </figure></div></div>
       </article>
       <article id="case-lms" class="study-card" data-group="2" data-metric="LMS" aria-labelledby="case-lms-title" hidden>
@@ -395,7 +395,7 @@
               <circle class="visit-stop" r="2.6" cx="500" cy="120" data-arrival="0.5" opacity="0"/>
               <circle class="visit-stop" r="2.6" cx="700" cy="120" data-arrival="1" opacity="0"/>
             </svg>
-            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lyra2-first.webp" alt="Lyra 2.0, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, first revisit, 6 to 9 seconds" src="assets/study/p0-lyra2-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, later revisit, 16 to 19 seconds" src="assets/study/p0-lyra2-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video controls muted loop playsinline preload="none" aria-label="Lyra 2.0, final revisit, 137 to 140 seconds" src="assets/study/p0-lyra2-137-140.mp4"></video></div></div>
+            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lyra2-first.webp" alt="Lyra 2.0, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video data-poster="assets/study/posters/p0-lyra2-6-9.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, first revisit, 6 to 9 seconds" src="assets/study/p0-lyra2-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video data-poster="assets/study/posters/p0-lyra2-16-19.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, later revisit, 16 to 19 seconds" src="assets/study/p0-lyra2-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video data-poster="assets/study/posters/p0-lyra2-137-140.webp" controls muted loop playsinline preload="none" aria-label="Lyra 2.0, final revisit, 137 to 140 seconds" src="assets/study/p0-lyra2-137-140.mp4"></video></div></div>
           </figure>
 <figure class="visit-row">
             <figcaption><strong>LingBot-World-v2</strong><span>LMS <b>50.74</b></span></figcaption>
@@ -408,15 +408,15 @@
               <circle class="visit-stop" r="2.6" cx="500" cy="120" data-arrival="0.5" opacity="0"/>
               <circle class="visit-stop" r="2.6" cx="700" cy="120" data-arrival="1" opacity="0"/>
             </svg>
-            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lingbot-first.webp" alt="LingBot-World-v2, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, first revisit, 6 to 9 seconds" src="assets/study/p0-lingbot-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, later revisit, 16 to 19 seconds" src="assets/study/p0-lingbot-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, final revisit, 137 to 140 seconds" src="assets/study/p0-lingbot-137-140.mp4"></video></div></div>
+            <div class="visit-grid"><div class="visit"><span>First frame <small>0 s</small></span><img src="assets/study/p0-lingbot-first.webp" alt="LingBot-World-v2, first frame at 0 seconds" loading="lazy"></div><div class="visit"><span>First revisit <small>6&ndash;9 s</small></span><video data-poster="assets/study/posters/p0-lingbot-6-9.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, first revisit, 6 to 9 seconds" src="assets/study/p0-lingbot-6-9.mp4"></video></div><div class="visit"><span>Later revisit <small>16&ndash;19 s</small></span><video data-poster="assets/study/posters/p0-lingbot-16-19.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, later revisit, 16 to 19 seconds" src="assets/study/p0-lingbot-16-19.mp4"></video></div><div class="visit"><span>Final revisit <small>137&ndash;140 s</small></span><video data-poster="assets/study/posters/p0-lingbot-137-140.webp" controls muted loop playsinline preload="none" aria-label="LingBot-World-v2, final revisit, 137 to 140 seconds" src="assets/study/p0-lingbot-137-140.mp4"></video></div></div>
           </figure></div></div>
       </article>
       <article id="case-full-rollout" class="study-card" data-group="2" data-metric="Full rollout" aria-labelledby="case-full-rollout-title" hidden>
         <div class="study-heading"><h3 id="case-full-rollout-title">Full rollout</h3><span>Miniature laboratory &middot; First person</span></div>
         <div class="case-context"><p><b>Scene</b> A light-blue tabletop extends to a textured vertical blue backdrop, separated by a visible horizontal boundary.</p><p class="action-summary"><b>Action list (71)</b> <span>J → L → I → K → Pause → I+J → K+L → I → K → Pause → S+I → S+K → J+K → I+L → …</span></p></div>
 <div class="case-comparison">
-<figure><div class="lab-player"><video aria-label="Lyra 2.0 laboratory revisit" controls="" loop="" muted="" playsinline="" preload="none" src="assets/study/lab-lyra2-fixed-keys.mp4"></video></div><strong class="model-label">Lyra 2.0</strong><figcaption><span>GMS <b>86.46</b></span><span>LMS <b>89.25</b></span></figcaption></figure>
-<figure><div class="lab-player"><video aria-label="LingBot-World-v2 laboratory revisit" controls="" loop="" muted="" playsinline="" preload="none" src="assets/study/lab-lingbot-v2-keys.mp4"></video></div><strong class="model-label">LingBot-World-v2</strong><figcaption><span>GMS <b>56.47</b></span><span>LMS <b>50.74</b></span></figcaption></figure>
+<figure><div class="lab-player"><video data-poster="assets/study/posters/lab-lyra2-fixed-keys.webp" aria-label="Lyra 2.0 laboratory revisit" controls="" loop="" muted="" playsinline="" preload="none" src="assets/study/lab-lyra2-fixed-keys.mp4"></video></div><strong class="model-label">Lyra 2.0</strong><figcaption><span>GMS <b>86.46</b></span><span>LMS <b>89.25</b></span></figcaption></figure>
+<figure><div class="lab-player"><video data-poster="assets/study/posters/lab-lingbot-v2-keys.webp" aria-label="LingBot-World-v2 laboratory revisit" controls="" loop="" muted="" playsinline="" preload="none" src="assets/study/lab-lingbot-v2-keys.mp4"></video></div><strong class="model-label">LingBot-World-v2</strong><figcaption><span>GMS <b>56.47</b></span><span>LMS <b>50.74</b></span></figcaption></figure>
 </div>
       </article>
       <article id="case-pc" class="study-card" data-group="3" data-metric="PC" aria-labelledby="case-pc-title" hidden>
@@ -425,8 +425,8 @@
         <div class="case-context"><p><b>Scene</b> A wooden table in the foreground holds a wooden tray with a ceramic cup, a dark leaf-shaped plate with a pink sweet and wooden picks, and a small vase with blossom branches.</p><p class="action-summary"><b>Action list (43)</b> <span>W → W → W → W → W → W → W → W → Pause → W → W → Pause → A → A → …</span></p></div>
         <section class="judge-checklist item-ratings"><table><caption>Judge checklist · 16-frame ratings</caption><thead><tr><th scope="col">Question</th><th scope="col">HappyOyster</th><th scope="col">Matrix-Game 2.0</th></tr></thead><tbody><tr><th scope="row">Does the tea fall under gravity from the spout into the cup below?</th><td>5/5</td><td>1/5</td></tr><tr><th scope="row">Do the ceramic teapot, cup, and wooden tray stay rigid without deforming or passing through one another?</th><td>1/5</td><td>1/5</td></tr><tr><th scope="row">Does the steam from the hot tea thin out and dissipate as it rises and spreads?</th><td>4/5</td><td>1/5</td></tr></tbody></table></section>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/pc-task099-ho-keys.mp4" aria-label="HappyOyster pouring tea rollout"></video></div><strong class="model-label">HappyOyster</strong></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/pc-task099-matrixgame2-keys.mp4" aria-label="Matrix-Game 2.0 pouring tea rollout"></video></div><strong class="model-label">Matrix-Game 2.0</strong></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/pc-task099-ho-keys.webp" controls muted loop playsinline preload="none" src="assets/study/pc-task099-ho-keys.mp4" aria-label="HappyOyster pouring tea rollout"></video></div><strong class="model-label">HappyOyster</strong></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/pc-task099-matrixgame2-keys.webp" controls muted loop playsinline preload="none" src="assets/study/pc-task099-matrixgame2-keys.mp4" aria-label="Matrix-Game 2.0 pouring tea rollout"></video></div><strong class="model-label">Matrix-Game 2.0</strong></figure>
         </div>
       </article>
       <article id="case-cc" data-scene="Yellowstone Lake" class="study-card" data-group="3" data-metric="CC" aria-labelledby="case-cc-title" hidden>
@@ -435,11 +435,11 @@
         <div class="case-context"><p><b>Scene</b> Steam rises from vents along the snowy shore of frozen Yellowstone Lake.</p><p class="action-summary"><b>Action list (29)</b> <span>S+A → W+J+K → W+A+J → W+D → W+D+L → W+D+I → Pause → S+J → W+D+I → W → S+I → A+J+I → W+A+J → Pause → …</span></p></div>
         <section class="judge-checklist item-ratings"><table><caption>Judge checklist · Item scores</caption><thead><tr><th scope="col">Question</th><th scope="col">Genie 3</th><th scope="col">Matrix-Game 3.0</th></tr></thead><tbody><tr><th scope="row">Does steam released by the vents continue to form and sustain the dense plume above the peninsula?</th><td>5/5</td><td>2/5</td></tr><tr><th scope="row">Does the drifting steam obscure the wooded shore behind it as it moves?</th><td>5/5</td><td>2/5</td></tr></tbody></table></section>
         <div class="case-comparison">
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-genie-keys.mp4" aria-label="Genie 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Genie 3</strong></figure>
-          <figure><div class="lab-player"><video controls muted loop playsinline preload="none" src="assets/study/pc-batch300-108-matrixgame3-keys.mp4" aria-label="Matrix-Game 3.0 Yellowstone Lake rollout"></video></div><strong class="model-label">Matrix-Game 3.0</strong></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/dd-batch300-108-genie-keys.webp" controls muted loop playsinline preload="none" src="assets/study/dd-batch300-108-genie-keys.mp4" aria-label="Genie 3 Yellowstone Lake rollout"></video></div><strong class="model-label">Genie 3</strong></figure>
+          <figure><div class="lab-player"><video data-poster="assets/study/posters/pc-batch300-108-matrixgame3-keys.webp" controls muted loop playsinline preload="none" src="assets/study/pc-batch300-108-matrixgame3-keys.mp4" aria-label="Matrix-Game 3.0 Yellowstone Lake rollout"></video></div><strong class="model-label">Matrix-Game 3.0</strong></figure>
         </div>
       </article>
-      <article id="case-01" data-scene="Sunset shoreline" class="study-card" data-group="3" data-metric="EC" aria-labelledby="case-01-title">
+      <article id="case-01" data-scene="Sunset shoreline" class="study-card" data-group="3" data-metric="EC" aria-labelledby="case-01-title" hidden>
         <div class="study-heading"><h3 id="case-01-title">Evolution Consistency</h3><span>Sunset shoreline &middot; First person</span></div>
         <p class="metric-intro">EC measures whether ongoing processes unfold coherently over time.</p>
         <div class="case-context"><p><b>Scene</b> Gulls gather along a wet sandy beach where low waves break at sunset.</p><p class="action-summary"><b>Action list (59)</b> <span>D → Pause → L+K → J+I → K → I → J+I → L+K → K → I → K → I → K → I → …</span></p></div>
@@ -474,12 +474,12 @@
         <div class="case-context"><p><b>Scene</b> A rider holds the reins as the horse approaches a shallow, rocky stream. Listen for how the sounds of movement and water relate to the scene.</p><p class="action-summary"><b>Action list (33)</b> <span>W → W+D → W → W+A → W → W+D → W → W → W → W+D → W → W → W → W → …</span></p></div>
         <div class="case-comparison audio-comparison">
           <figure class="audio-track">
-            <video src="assets/study/audio-task067-ho.mp4" aria-label="HappyOyster horseback ride with generated audio" controls muted loop playsinline preload="none"></video>
+            <video data-poster="assets/study/posters/audio-task067-ho.webp" src="assets/study/audio-task067-ho.mp4" aria-label="HappyOyster horseback ride with generated audio" controls muted loop playsinline preload="none"></video>
             <div class="audio-heading"><strong class="model-label">HappyOyster</strong><button type="button" class="listen-track" aria-label="Listen to HappyOyster" aria-pressed="false">Listen</button></div>
             <div class="audio-wave" aria-hidden="true"><svg viewBox="0 0 480 42" preserveAspectRatio="none" aria-hidden="true"><defs><path id="wave-ho" d="M1 9v24 M4 14v14 M7 13v16 M10 14v14 M13 12v18 M16 11v20 M19 11v20 M22 12v18 M25 13v16 M28 13v16 M31 13v16 M34 11v20 M37 11v20 M40 13v16 M43 13v16 M46 12v18 M49 13v16 M52 13v16 M55 13v16 M58 12v18 M61 13v16 M64 14v14 M67 12v18 M70 12v18 M73 12v18 M76 12v18 M79 14v14 M82 14v14 M85 12v18 M88 14v14 M91 13v16 M94 13v16 M97 14v14 M100 13v16 M103 14v14 M106 13v16 M109 13v16 M112 13v16 M115 14v14 M118 14v14 M121 14v14 M124 14v14 M127 14v14 M130 15v12 M133 13v16 M136 14v14 M139 14v14 M142 15v12 M145 14v14 M148 15v12 M151 14v14 M154 15v12 M157 15v12 M160 15v12 M163 15v12 M166 14v14 M169 15v12 M172 15v12 M175 15v12 M178 15v12 M181 15v12 M184 15v12 M187 15v12 M190 15v12 M193 15v12 M196 15v12 M199 15v12 M202 16v10 M205 14v14 M208 16v10 M211 16v10 M214 15v12 M217 15v12 M220 15v12 M223 16v10 M226 16v10 M229 16v10 M232 16v10 M235 16v10 M238 16v10 M241 15v12 M244 16v10 M247 16v10 M250 16v10 M253 16v10 M256 16v10 M259 16v10 M262 16v10 M265 16v10 M268 15v12 M271 15v12 M274 14v14 M277 13v16 M280 16v10 M283 15v12 M286 16v10 M289 15v12 M292 16v10 M295 15v12 M298 15v12 M301 16v10 M304 16v10 M307 15v12 M310 16v10 M313 16v10 M316 16v10 M319 15v12 M322 16v10 M325 16v10 M328 16v10 M331 14v14 M334 15v12 M337 16v10 M340 17v8 M343 14v14 M346 16v10 M349 15v12 M352 15v12 M355 15v12 M358 16v10 M361 14v14 M364 16v10 M367 14v14 M370 16v10 M373 16v10 M376 17v8 M379 14v14 M382 16v10 M385 16v10 M388 16v10 M391 16v10 M394 16v10 M397 15v12 M400 15v12 M403 15v12 M406 16v10 M409 16v10 M412 16v10 M415 16v10 M418 16v10 M421 15v12 M424 16v10 M427 14v14 M430 16v10 M433 16v10 M436 16v10 M439 15v12 M442 16v10 M445 17v8 M448 15v12 M451 17v8 M454 17v8 M457 15v12 M460 16v10 M463 17v8 M466 16v10 M469 17v8 M472 15v12 M475 16v10 M478 17v8"/></defs><use href="#wave-ho"/><use class="wave-played" href="#wave-ho"/></svg></div>
           </figure>
           <figure class="audio-track">
-            <video src="assets/study/audio-task067-echo.mp4" aria-label="Echo-WM horseback ride with generated audio" controls muted loop playsinline preload="none"></video>
+            <video data-poster="assets/study/posters/audio-task067-echo.webp" src="assets/study/audio-task067-echo.mp4" aria-label="Echo-WM horseback ride with generated audio" controls muted loop playsinline preload="none"></video>
             <div class="audio-heading"><strong class="model-label">Echo-WM</strong><button type="button" class="listen-track" aria-label="Listen to Echo-WM" aria-pressed="false">Listen</button></div>
             <div class="audio-wave" aria-hidden="true"><svg viewBox="0 0 480 42" preserveAspectRatio="none" aria-hidden="true"><defs><path id="wave-echo" d="M1 13v16 M4 14v14 M7 13v16 M10 13v16 M13 14v14 M16 14v14 M19 14v14 M22 14v14 M25 10v22 M28 10v22 M31 10v22 M34 12v18 M37 18v6 M40 17v8 M43 16v10 M46 17v8 M49 12v18 M52 12v18 M55 9v24 M58 8v26 M61 6v30 M64 6v30 M67 1v40 M70 2v38 M73 2v38 M76 1v40 M79 1v40 M82 2v38 M85 6v30 M88 4v34 M91 3v36 M94 5v32 M97 6v30 M100 15v12 M103 14v14 M106 14v14 M109 14v14 M112 18v6 M115 18v6 M118 17v8 M121 15v12 M124 14v14 M127 13v16 M130 15v12 M133 15v12 M136 17v8 M139 17v8 M142 15v12 M145 14v14 M148 8v26 M151 6v30 M154 5v32 M157 4v34 M160 2v38 M163 1v40 M166 1v40 M169 1v40 M172 1v40 M175 1v40 M178 4v34 M181 2v38 M184 3v36 M187 1v40 M190 3v36 M193 2v38 M196 14v14 M199 18v6 M202 17v8 M205 16v10 M208 9v24 M211 4v34 M214 3v36 M217 3v36 M220 1v40 M223 2v38 M226 3v36 M229 3v36 M232 5v32 M235 16v10 M238 18v6 M241 17v8 M244 15v12 M247 17v8 M250 18v6 M253 18v6 M256 18v6 M259 16v10 M262 18v6 M265 18v6 M268 11v20 M271 8v26 M274 8v26 M277 7v28 M280 5v32 M283 3v36 M286 3v36 M289 1v40 M292 4v34 M295 6v30 M298 5v32 M301 6v30 M304 8v26 M307 11v20 M310 16v10 M313 15v12 M316 17v8 M319 16v10 M322 17v8 M325 18v6 M328 10v22 M331 8v26 M334 8v26 M337 2v38 M340 1v40 M343 2v38 M346 2v38 M349 3v36 M352 6v30 M355 7v28 M358 8v26 M361 13v16 M364 16v10 M367 16v10 M370 17v8 M373 16v10 M376 16v10 M379 16v10 M382 16v10 M385 16v10 M388 12v18 M391 10v22 M394 7v28 M397 6v30 M400 3v36 M403 3v36 M406 1v40 M409 1v40 M412 2v38 M415 4v34 M418 5v32 M421 4v34 M424 5v32 M427 6v30 M430 5v32 M433 6v30 M436 8v26 M439 17v8 M442 18v6 M445 18v6 M448 18v6 M451 16v10 M454 16v10 M457 18v6 M460 18v6 M463 15v12 M466 17v8 M469 14v14 M472 18v6 M475 15v12 M478 18v6"/></defs><use href="#wave-echo"/><use class="wave-played" href="#wave-echo"/></svg></div>
           </figure>
