@@ -178,17 +178,16 @@ selectCase(caseCards[0], false);
 selectLinkedCase();
 window.addEventListener("hashchange", selectLinkedCase);
 
-// Warm only media the reader is approaching. Browser range requests can fetch
-// the MP4 header before the comparison scrolls into view.
+// Start buffering visible case selections shortly before the reader reaches them.
 const nearbyMedia = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
     const clip = entry.target;
     if (clip.dataset.poster) clip.poster = clip.dataset.poster;
-    clip.preload = "metadata";
+    clip.preload = "auto";
     nearbyMedia.unobserve(clip);
   }
-}, {rootMargin: "240px 0px"});
+}, {rootMargin: "640px 0px"});
 document.querySelectorAll(".study-card video").forEach(clip => nearbyMedia.observe(clip));
 
 document.querySelectorAll(".study-card").forEach(card => {
@@ -218,7 +217,7 @@ const demoObserver = new IntersectionObserver(entries => {
     demo.preload = "auto";
     demoObserver.disconnect();
   }
-}, {rootMargin: "320px 0px"});
+}, {rootMargin: "800px 0px"});
 demoObserver.observe(demo);
 
 // Some mobile players first expose the controls when the poster is tapped.
