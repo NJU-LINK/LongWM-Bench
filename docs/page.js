@@ -203,18 +203,15 @@ document.querySelectorAll(".study-card").forEach(card => {
 
 const demo = document.querySelector(".project-demo");
 const demoAgent = navigator.userAgent;
-const alternateDemo = new URLSearchParams(location.search).get("demo") === "webm";
+const requestedDemo = new URLSearchParams(location.search).get("demo");
 const vendorBrowser = /HeyTapBrowser|OppoBrowser|ColorOSBrowser/i.test(demoAgent);
-if (!/MicroMessenger/i.test(demoAgent) && (vendorBrowser || alternateDemo)) {
-  const type = 'video/webm; codecs="vp9, opus"';
-  if (demo.canPlayType(type)) {
-    const source = document.createElement("source");
-    source.src = "assets/demo-browser-720.webm";
-    source.type = type;
-    demo.prepend(source);
-    demo.load();
+if (!/MicroMessenger/i.test(demoAgent) && (vendorBrowser || ["compat", "webm"].includes(requestedDemo))) {
+  // Match the native, single-source MP4 player used by the audio case study.
+  demo.replaceChildren();
+  for (const attribute of ["x5-playsinline", "x5-video-player-type", "x5-video-player-fullscreen"]) {
+    demo.removeAttribute(attribute);
   }
-  demo.addEventListener("playing", () => demo.removeAttribute("poster"), { once: true });
+  demo.src = "assets/demo-case-compatible.mp4";
 }
 const demoObserver = new IntersectionObserver(entries => {
   if (entries.some(entry => entry.isIntersecting)) {
