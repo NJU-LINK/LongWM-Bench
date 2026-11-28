@@ -202,6 +202,20 @@ document.querySelectorAll(".study-card").forEach(card => {
 });
 
 const demo = document.querySelector(".project-demo");
+const demoAgent = navigator.userAgent;
+const alternateDemo = new URLSearchParams(location.search).get("demo") === "webm";
+const vendorBrowser = /HeyTapBrowser|OppoBrowser|ColorOSBrowser/i.test(demoAgent);
+if (!/MicroMessenger/i.test(demoAgent) && (vendorBrowser || alternateDemo)) {
+  const type = 'video/webm; codecs="vp9, opus"';
+  if (demo.canPlayType(type)) {
+    const source = document.createElement("source");
+    source.src = "assets/demo-browser-720.webm";
+    source.type = type;
+    demo.prepend(source);
+    demo.load();
+  }
+  demo.addEventListener("playing", () => demo.removeAttribute("poster"), { once: true });
+}
 const demoObserver = new IntersectionObserver(entries => {
   if (entries.some(entry => entry.isIntersecting)) {
     demo.preload = "auto";
