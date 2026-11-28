@@ -201,11 +201,29 @@ document.querySelectorAll(".study-card").forEach(card => {
   }).observe(card.querySelector(".case-comparison"));
 });
 
+const demo = document.querySelector(".project-demo");
+const demoStart = document.querySelector(".demo-start");
+demoStart.hidden = false;
+demo.addEventListener("playing", () => { demoStart.hidden = true; });
+demoStart.addEventListener("click", () => {
+  demo.playsInline = true;
+  demo.play().catch(error => {
+    if (error.name === "NotSupportedError" && !demo.hasAttribute("src")) {
+      demo.src = "assets/demo-inline.webm";
+      demo.play().catch(() => { demoStart.hidden = true; });
+    } else {
+      demoStart.hidden = true;
+    }
+  });
+});
+
 const film = document.querySelector("#hero-film");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const hero = film.closest(".hero");
 const wall = document.querySelector("#scene-wall");
 const mobileWall = window.matchMedia("(max-width: 650px)");
+const mobileImage = document.querySelector("#mobile-wall");
+mobileImage.addEventListener("load", () => hero.classList.add("mobile-wall-ready"));
 const introInput = new AbortController();
 const introEvents = { passive: true, signal: introInput.signal };
 const introTimer = window.setTimeout(startWall, 2000);
@@ -216,10 +234,16 @@ function startWall() {
   syncHeroPlayback();
 }
 function setWallSource() {
-  const base = "assets/scene-wall-" + (mobileWall.matches ? "tall" : "wide");
-  wall.poster = base + ".webp";
-  wall.src = "assets/wall-play-" + (mobileWall.matches ? "tall" : "wide") + ".mp4";
-  if (hero.classList.contains("wall-visible")) startWall();
+  if (mobileWall.matches) {
+    if (wall.hasAttribute("src")) {
+      wall.removeAttribute("src");
+      wall.load();
+    }
+  } else {
+    wall.poster = "assets/scene-wall-wide.webp";
+    wall.src = "assets/wall-play-wide.mp4";
+  }
+  syncHeroPlayback();
 }
 window.addEventListener("wheel", event => {
   if (!event.ctrlKey && event.deltaY > 0) startWall();
@@ -242,9 +266,18 @@ const playWall = document.querySelector("#play-wall");
 let userRequestedMotion = false;
 
 function showWallControl() {
-  playWall.hidden = !hero.classList.contains("wall-visible") || !wall.paused;
+  playWall.hidden = !hero.classList.contains("wall-visible") || (mobileWall.matches ? (!reducedMotion.matches || userRequestedMotion) : !wall.paused);
 }
 function syncHeroPlayback() {
+  if (mobileWall.matches) {
+    film.pause();
+    const animate = !reducedMotion.matches || userRequestedMotion;
+    hero.classList.toggle("motion-allowed", animate);
+    const src = animate ? "assets/mobile-wall-motion.webp" : "assets/mobile-wall-still.webp";
+    if (mobileImage.getAttribute("src") !== src) mobileImage.src = src;
+    showWallControl();
+    return;
+  }
   if (!heroInView || document.hidden || (reducedMotion.matches && !userRequestedMotion)) {
     film.pause();
     wall.pause();

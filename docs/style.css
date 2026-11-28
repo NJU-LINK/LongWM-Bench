@@ -600,3 +600,16 @@ header .wordmark img {
   font-size: 14px;
   cursor: pointer;
 }
+
+#mobile-wall { display: none; }
+@media(max-width:650px) {
+  #mobile-wall { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; }
+  .hero #scene-wall, .hero .wall-inputs, .hero .hero-player video, .hero .hero-player .input-panel { display: none; }
+  .hero-player { background: center / cover url("assets/balloon-intro-poster.webp"); }
+  .hero.motion-allowed .hero-player { background-image: url("assets/mobile-intro.webp"); }
+  .hero.wall-visible.mobile-wall-ready .hero-player { visibility: hidden; transition-property: width,height,top,left,visibility; transition-delay: 0s,0s,0s,0s,1.8s; }
+}
+.demo-player { position: relative; width: min(100%,960px); margin: 24px auto 0; }
+.demo-player video { margin: 0; }
+.demo-start { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); border: 1px solid #ffffff88; border-radius: 50%; width: 56px; height: 56px; background: #121315df; color: white; font-size: 20px; cursor: pointer; }
+.demo-download { width: min(100%,960px); margin: 10px auto 0; text-align: right; }

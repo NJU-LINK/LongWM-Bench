@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore 300 long-horizon navigation and revisit tasks, results from 12 world models, and side-by-side examples from LongWM-Bench.">
   <title>LongWM-Bench · Interactive World Models</title>
-  <link rel="stylesheet" href="style.css?v=5"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js?v=5" defer></script>
+  <link rel="stylesheet" href="style.css?v=6"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js?v=6" defer></script>
 </head>
 <body id="top">
 <header class="wrap">
@@ -14,7 +14,7 @@
 <main>
   <section class="hero" id="benchmark" aria-labelledby="title">
     <video id="scene-wall" class="scene-wall" aria-hidden="true" muted playsinline loop preload="none"></video>
-    <div class="wall-inputs" aria-hidden="true"></div><div class="hero-player"><video id="hero-film" class="backdrop" muted playsinline loop preload="none" poster="assets/balloon-intro-poster.webp" src="assets/balloon-play.mp4" aria-hidden="true"></video></div>
+    <img id="mobile-wall" alt="" aria-hidden="true"><div class="wall-inputs" aria-hidden="true"></div><div class="hero-player"><video id="hero-film" class="backdrop" muted playsinline loop preload="none" poster="assets/balloon-intro-poster.webp" src="assets/balloon-play.mp4" aria-hidden="true"></video></div>
     <button id="play-wall" type="button" hidden>Play video wall</button>
     <div class="wrap hero-copy">
       <h1 id="title" aria-label="LongWM-Bench">LongWM<em>Bench</em></h1>
@@ -43,10 +43,16 @@
   <section id="demo" aria-labelledby="demo-title">
     <div class="section-head">
       <h2 id="demo-title">Project Demo</h2>
-      <a class="secondary" href="assets/demo.mp4" download="demo.mp4">Download MP4 ↓</a>
     </div>
-    <video class="project-demo" aria-labelledby="demo-title" controls playsinline preload="none"
-           width="1920" height="1080" data-poster="assets/demo-cover.webp" src="assets/demo-play.mp4"></video>
+    <div class="demo-player">
+      <video class="project-demo" aria-labelledby="demo-title" controls playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false" preload="none" width="1920" height="1080" data-poster="assets/demo-cover.webp">
+        <source media="(max-width: 650px)" src="assets/demo-mobile.mp4" type="video/mp4">
+        <source src="assets/demo-play.mp4" type="video/mp4">
+        <source src="assets/demo-inline.webm" type="video/webm">
+      </video>
+      <button class="demo-start" type="button" aria-label="Play project demo" hidden>&#9654;</button>
+    </div>
+    <div class="demo-download"><a class="secondary" href="assets/demo.mp4" download="demo.mp4">Download original MP4 &darr;</a></div>
   </section>
   <section id="evaluation"><h2>Inside the Benchmark</h2>
     <p class="intro">The 150 complex-control tasks test sustained navigation. The 150 revisit tasks send the observer away from designated locations and back again. Both suites combine camera and visual measurements with scene-specific questions.</p>
