@@ -4,7 +4,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Explore 300 long-horizon navigation and revisit tasks, results from 12 world models, and side-by-side examples from LongWM-Bench.">
   <title>LongWM-Bench · Interactive World Models</title>
-  <link rel="stylesheet" href="style.css"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=4"><script src="scores.js" defer></script><script src="actions.js" defer></script><script src="page.js?v=4" defer></script>
 </head>
 <body id="top">
 <header class="wrap">
@@ -15,6 +15,7 @@
   <section class="hero" id="benchmark" aria-labelledby="title">
     <video id="scene-wall" class="scene-wall" aria-hidden="true" muted playsinline loop preload="none"></video>
     <div class="wall-inputs" aria-hidden="true"></div><div class="hero-player"><video id="hero-film" class="backdrop" muted playsinline loop preload="none" poster="assets/balloon-intro-poster.webp" src="assets/balloon-play.mp4" aria-hidden="true"></video></div>
+    <button id="play-wall" type="button" hidden>Play video wall</button>
     <div class="wrap hero-copy">
       <h1 id="title" aria-label="LongWM-Bench">LongWM<em>Bench</em></h1>
       <p class="subtitle">Benchmarking Persistent and Navigable Worlds over Long-Horizon Interaction</p>

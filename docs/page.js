@@ -238,21 +238,38 @@ window.addEventListener("keydown", event => {
 }, introEvents);
 mobileWall.addEventListener("change", setWallSource);
 let heroInView = false;
+const playWall = document.querySelector("#play-wall");
+let userRequestedMotion = false;
+
+function showWallControl() {
+  playWall.hidden = !hero.classList.contains("wall-visible") || !wall.paused;
+}
 function syncHeroPlayback() {
-  if (!heroInView || document.hidden || reducedMotion.matches) {
+  if (!heroInView || document.hidden || (reducedMotion.matches && !userRequestedMotion)) {
     film.pause();
     wall.pause();
+    showWallControl();
     return;
   }
+  if (hero.classList.contains("wall-visible")) {
+    wall.play().catch(showWallControl);
+  }
   film.play().catch(() => {});
-  if (hero.classList.contains("wall-visible")) wall.play().catch(() => {});
 }
+wall.addEventListener("playing", showWallControl);
+wall.addEventListener("pause", showWallControl);
+playWall.addEventListener("click", () => {
+  userRequestedMotion = true;
+  syncHeroPlayback();
+});
+window.addEventListener("pageshow", syncHeroPlayback);
 new IntersectionObserver(([entry]) => {
   heroInView = entry.isIntersecting;
   syncHeroPlayback();
 }).observe(hero);
 document.addEventListener("visibilitychange", syncHeroPlayback);
 reducedMotion.addEventListener("change", () => {
+  userRequestedMotion = false;
   if (reducedMotion.matches) startWall();
   else syncHeroPlayback();
 });
