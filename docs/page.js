@@ -178,13 +178,17 @@ selectCase(caseCards[0], false);
 selectLinkedCase();
 window.addEventListener("hashchange", selectLinkedCase);
 
+function bufferCaseClip(clip) {
+  if (clip.dataset.poster && !clip.hasAttribute("poster")) clip.poster = clip.dataset.poster;
+  clip.preload = "auto";
+}
+
 // Start buffering visible case selections shortly before the reader reaches them.
 const nearbyMedia = new IntersectionObserver(entries => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
     const clip = entry.target;
-    if (clip.dataset.poster) clip.poster = clip.dataset.poster;
-    clip.preload = "auto";
+    bufferCaseClip(clip);
     nearbyMedia.unobserve(clip);
   }
 }, {rootMargin: "640px 0px"});
@@ -361,6 +365,9 @@ function startWall() {
   introInput.abort();
   hero.classList.add("wall-visible");
   syncHeroPlayback();
+  if (!navigator.connection?.saveData && !caseCards[0].hidden) {
+    caseCards[0].querySelectorAll("video").forEach(bufferCaseClip);
+  }
 }
 function setWallSource() {
   window.clearTimeout(introTimer);
