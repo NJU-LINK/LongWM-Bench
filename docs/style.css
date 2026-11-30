@@ -630,3 +630,18 @@ header .wordmark img {
   .image-only-hero .hero-player { background: center / cover url("assets/balloon-intro-once.webp"); }
   .image-only-hero.wall-visible .hero-player { opacity: 0; transition: opacity .6s; }
 }
+
+#citation pre {
+  margin: 20px 0 0;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: .9rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pending-resource { display: inline-flex; cursor: not-allowed; }
+.pending-resource > button { pointer-events: none; }
